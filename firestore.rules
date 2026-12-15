@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBirthdayWish(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.recipientName is string &&
+             data.recipientName.size() >= 1 &&
+             data.recipientName.size() <= 40 &&
+             data.personalMessage is string &&
+             data.personalMessage.size() >= 1 &&
+             data.personalMessage.size() <= 280 &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 40 &&
+             data.candlesBlown is bool &&
+             data.poppedBalloons is int &&
+             data.poppedBalloons >= 0 &&
+             data.poppedBalloons <= 100000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/birthdayWishes/{wishId} {
+      allow get: if isOwner(userId) && isValidId(wishId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(wishId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'recipientName',
+                         'personalMessage',
+                         'senderName',
+                         'candlesBlown',
+                         'poppedBalloons',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'recipientName',
+                         'personalMessage',
+                         'senderName',
+                         'candlesBlown',
+                         'poppedBalloons',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidBirthdayWish(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(wishId) &&
+                       isValidBirthdayWish(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'recipientName',
+                         'personalMessage',
+                         'senderName',
+                         'candlesBlown',
+                         'poppedBalloons',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(wishId);
+    }
+  }
+}

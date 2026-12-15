@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "BirthdayWish": {
+      "title": "BirthdayWish",
+      "description": "A personalized birthday celebration wish and interactive progress saved for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Name of the birthday person displayed on the 3D cake and greeting card."
+        },
+        "personalMessage": {
+          "type": "string",
+          "description": "Personalized birthday message written for the recipient."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Name or signature of the sender."
+        },
+        "candlesBlown": {
+          "type": "boolean",
+          "description": "Whether the birthday candles on the cake have been blown out."
+        },
+        "poppedBalloons": {
+          "type": "integer",
+          "description": "Count of interactive balloons popped for this wish."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "userId",
+        "recipientName",
+        "personalMessage",
+        "senderName",
+        "candlesBlown",
+        "poppedBalloons",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/birthdayWishes/{wishId}": {
+      "schema": {
+        "$ref": "#/entities/BirthdayWish"
+      },
+      "description": "User-scoped collection of personalized birthday celebration wishes."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Birthday Magic Surprise",
+  "description": "Interactive birthday celebration app with 3D candle cake, floating balloons, surprise popups, confetti, personalized wishes, fireworks, and music.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
